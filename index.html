@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#173f32"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Collie Calc"><link rel="apple-touch-icon" href="icon.svg"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><title>Border Collie Calculator</title>
+<style>
+:root{--green:#173f32;--green2:#285d46;--cream:#f4f0e6;--ink:#20352d;--paper:#fffdf8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;background:radial-gradient(ellipse at 50% 0,#fffdf8,#e8e3d8 80%);font-family:Segoe UI,Arial,sans-serif;color:var(--ink);display:grid;place-items:center}
+.app{width:min(100%,470px);padding:21px;background:var(--cream);border:1px solid #e3ddcf;border-radius:32px;box-shadow:0 22px 60px #1b302622,inset 0 1px #fff}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:16px}.paw{width:46px;height:46px;display:grid;place-items:center;border-radius:16px;background:var(--green);color:white;font-size:25px;box-shadow:0 5px 12px #173f3230}.name{font-size:18px;font-weight:800}.tag{font-size:10px;letter-spacing:2px;color:#849087;margin-top:3px}
+.display{height:132px;border-radius:22px;background:linear-gradient(145deg,#e9eee5,#dce5d9);border:1px solid #d0dbcf;box-shadow:inset 0 4px 12px #263c2b12,0 2px 3px #fff;padding:14px 19px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:17px}
+.expression{text-align:right;font-size:14px;color:#78857b;min-height:18px;overflow-wrap:anywhere}.result{text-align:right;font-size:78px;font-weight:900;line-height:.98;letter-spacing:-2px;overflow-wrap:anywhere}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.key{border:0;min-width:0;height:86px;border-radius:20px;background:var(--paper);box-shadow:0 5px 0 #d8d2c5,0 8px 13px #26362912;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s,box-shadow .12s;padding:0;color:var(--green);touch-action:manipulation}
+.key:active{transform:translateY(4px) scale(.975);box-shadow:0 1px 0 #d8d2c5}
+.dog{height:96px;border-radius:25px;background:#e8e3d8;box-shadow:0 5px 0 #d2cbbd,0 8px 14px #26362920}
+.dog img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.04)}
+.dog:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #ffffffa8;pointer-events:none}
+.num{position:absolute;right:7px;bottom:6px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#173f32;color:#fff;font-size:16px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px #0005}
+.op{font-size:27px;font-weight:700;background:linear-gradient(145deg,#fffefa,#e8ecdf);border:1px solid #e0dfd4}.clear{font-size:17px;font-weight:800;background:linear-gradient(145deg,#f8e9df,#ead8cc);color:#884c39}.equal{background:linear-gradient(145deg,#28684b,#123d2d);color:white;font-size:29px;box-shadow:0 5px 0 #0c2c21,0 8px 14px #173f3230}.zero{grid-column:span 2}.dot{font-size:25px}
+.footer{text-align:center;color:#96998c;font-size:10px;letter-spacing:2px;margin-top:17px}
+.editor-toggle{width:100%;margin-top:16px;padding:12px;border:0;border-radius:14px;background:#dfe8dc;color:#173f32;font-weight:800;cursor:pointer}
+.editor{display:none;margin-top:12px;padding:14px;background:#fffdf8;border:1px solid #e4dfd2;border-radius:20px}.editor.open{display:block}.editor h3{margin:0 0 5px;font-size:16px}.editor p{font-size:12px;color:#778278;margin:0 0 12px}
+.photo-picks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}.pick{height:48px;border:2px solid transparent;border-radius:10px;overflow:hidden;padding:0;background:#eee;position:relative;cursor:pointer}.pick.active{border-color:#1b6345;box-shadow:0 0 0 2px #1b634522}.pick img{width:100%;height:100%;object-fit:cover}.pick span{position:absolute;right:2px;bottom:1px;background:#173f32;color:white;border-radius:7px;padding:0 4px;font-size:11px}
+.preview-wrap{display:flex;justify-content:center;margin:8px 0 12px}.preview{width:220px;height:180px;overflow:hidden;border-radius:20px;background:#e8e3d8;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 2px #ffffffaa;position:relative}.preview:active{cursor:grabbing}.preview img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.preview-tip{text-align:center;font-size:11px;color:#7a857b;margin:-5px 0 12px}
+.control{margin:10px 0}.control label{display:flex;justify-content:space-between;font-size:13px;font-weight:650;margin-bottom:5px}.control input{width:100%;accent-color:#1b6345}
+.editor-actions{display:flex;gap:8px}.editor-actions button{flex:1;border:0;border-radius:12px;padding:11px;font-weight:750;cursor:pointer}.save{background:#1b6345;color:white}.reset{background:#eee9df;color:#574f43}.saved-note{font-size:11px;color:#1b6345;text-align:center;min-height:16px;margin-top:8px}
+@media(max-width:380px){body{padding:10px}.app{padding:15px;border-radius:25px}.pad{gap:7px}.dog{height:82px}.key{height:75px}.dog .num{width:24px;height:24px;font-size:14px}.preview{width:200px;height:160px}}
+</style><link rel="stylesheet" href="mobile.css"></head><body><main class="app">
+<header class="header"><div class="paw">🐾</div><div><div class="name">Border Collie</div><div class="tag">CLEVER LITTLE CALCULATOR</div></div></header>
+<section class="display" aria-live="polite"><div class="expression" id="expression">Готов к вычислениям</div><div class="result" id="result">0</div></section>
+<button class="editor-toggle" id="editorToggle">⚙ НАСТРОИТЬ ФОТОГРАФИИ</button>
+<section class="pad" id="pad"></section>
+<section class="editor" id="editor">
+<h3>Положение мордочки</h3><p>Выбери цифру и перетаскивай фото мышкой или пальцем. Нос выставь в центр окошка.</p>
+<div class="photo-picks" id="photoPicks"></div>
+<div class="preview-wrap"><div class="preview" id="preview"><img id="previewImg" alt="Предпросмотр фото"></div></div>
+<div class="preview-tip">Зажми фото и двигай в нужную сторону</div>
+<div class="control"><label for="posX"><span>По горизонтали</span><span id="xVal">50%</span></label><input id="posX" type="range" min="0" max="100" value="50"></div>
+<div class="control"><label for="posY"><span>По вертикали</span><span id="yVal">50%</span></label><input id="posY" type="range" min="0" max="100" value="50"></div>
+<div class="control"><label for="zoom"><span>Увеличение</span><span id="zoomVal">110%</span></label><input id="zoom" type="range" min="100" max="220" value="110"></div>
+<div class="editor-actions"><button class="save" id="savePhotos">Сохранить настройки</button><button class="reset" id="resetPhoto">Сбросить фото</button></div><div class="saved-note" id="savedNote"></div>
+</section>
+<div class="footer">SMART PAWS · 01</div></main>
+<script>
+const pad=document.getElementById('pad'),out=document.getElementById('result'),hint=document.getElementById('expression');
+const layout=[['C','clear'],['⌫','clear'],['÷','op'],['×','op'],['7','dog'],['8','dog'],['9','dog'],['−','op'],['4','dog'],['5','dog'],['6','dog'],['+','op'],['1','dog'],['2','dog'],['3','dog'],['=','equal'],['0','dog zero'],['.','op dot']];
+const defaults=[['67','51',110],['59','53',110],['45','49',110],['52','53',110],['65','50',110],['62','55',110],['54','52',110],['48','52',110],['48','48',110],['60','40',110]];
+let photoSettings=JSON.parse(localStorage.getItem('bcPhotoSettings')||'null')||defaults.map(a=>({x:+a[0],y:+a[1],z:a[2]}));
+let current='0',stored=null,operator=null,waiting=false,expression='';
+let selectedPhoto=0;
+const dogImgs={};
+function applyPhoto(i){const s=photoSettings[i],img=dogImgs[i];if(img){img.style.objectPosition=s.x+'% '+s.y+'%';img.style.transform='scale('+s.z/100+')';}}
+for(const [label,kind] of layout){const b=document.createElement('button');b.type='button';b.className='key '+kind;b.setAttribute('aria-label',label);
+ if(kind.includes('dog')){const i=Number(label),img=document.createElement('img');img.src='assets/dog'+label+'.jpg';img.alt='Фотография бордер-колли';dogImgs[i]=img;img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.textContent='🐶';fallback.style.cssText='font-size:48px;display:grid;place-items:center;height:100%;';b.prepend(fallback);};const n=document.createElement('span');n.className='num';n.textContent=label;b.append(img,n);applyPhoto(i);}else b.textContent=label;
+ b.addEventListener('click',()=>press(label));pad.append(b);}
+const editor=document.getElementById('editor'),preview=document.getElementById('preview'),previewImg=document.getElementById('previewImg'),posX=document.getElementById('posX'),posY=document.getElementById('posY'),zoom=document.getElementById('zoom');
+function updateEditor(){const s=photoSettings[selectedPhoto];previewImg.src='assets/dog'+selectedPhoto+'.jpg';previewImg.style.objectPosition=s.x+'% '+s.y+'%';previewImg.style.transform='scale('+s.z/100+')';posX.value=s.x;posY.value=s.y;zoom.value=s.z;document.getElementById('xVal').textContent=s.x+'%';document.getElementById('yVal').textContent=s.y+'%';document.getElementById('zoomVal').textContent=s.z+'%';document.querySelectorAll('.pick').forEach((b,i)=>b.classList.toggle('active',i===selectedPhoto));}
+const picks=document.getElementById('photoPicks');for(let i=0;i<10;i++){const b=document.createElement('button');b.className='pick';b.innerHTML='<img src="assets/dog'+i+'.jpg" alt=""><span>'+i+'</span>';b.addEventListener('click',()=>{selectedPhoto=i;updateEditor();});picks.append(b);}
+function changePhoto(){const s=photoSettings[selectedPhoto];s.x=+posX.value;s.y=+posY.value;s.z=+zoom.value;document.getElementById('xVal').textContent=s.x+'%';document.getElementById('yVal').textContent=s.y+'%';document.getElementById('zoomVal').textContent=s.z+'%';previewImg.style.objectPosition=s.x+'% '+s.y+'%';previewImg.style.transform='scale('+s.z/100+')';const img=dogImgs[selectedPhoto];img.style.objectPosition=previewImg.style.objectPosition;img.style.transform=previewImg.style.transform;}
+[posX,posY,zoom].forEach(el=>el.addEventListener('input',changePhoto));
+document.getElementById('editorToggle').addEventListener('click',()=>{editor.classList.toggle('open');if(editor.classList.contains('open'))updateEditor();});
+document.getElementById('savePhotos').addEventListener('click',()=>{localStorage.setItem('bcPhotoSettings',JSON.stringify(photoSettings));document.getElementById('savedNote').textContent='Сохранено! Настройки останутся после перезагрузки.';});
+document.getElementById('resetPhoto').addEventListener('click',()=>{photoSettings[selectedPhoto]={x:50,y:50,z:110};updateEditor();changePhoto();document.getElementById('savedNote').textContent='Положение сброшено. Нажми «Сохранить настройки».';});
+let drag=null;preview.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:photoSettings[selectedPhoto].x,py:photoSettings[selectedPhoto].y};preview.setPointerCapture(e.pointerId);});preview.addEventListener('pointermove',e=>{if(!drag)return;const s=photoSettings[selectedPhoto];s.x=Math.max(0,Math.min(100,drag.px-(e.clientX-drag.x)*100/preview.clientWidth));s.y=Math.max(0,Math.min(100,drag.py-(e.clientY-drag.y)*100/preview.clientHeight));posX.value=s.x;posY.value=s.y;changePhoto();});preview.addEventListener('pointerup',()=>drag=null);preview.addEventListener('pointercancel',()=>drag=null);
+function render(){out.textContent=current.length>14?Number(current).toLocaleString('ru-RU',{maximumFractionDigits:8}):current;hint.textContent=expression||'Готов к вычислениям';}
+function press(k){
+ if(/^\d$/.test(k)){if(waiting){current=k;waiting=false;}else current=current==='0'?k:current+k;if(current.length>14)current=current.slice(0,14);render();return;}
+ if(k==='.'){if(waiting){current='0.';waiting=false;}else if(!current.includes('.'))current+='.';render();return;}
+ if(k==='C'){current='0';stored=null;operator=null;waiting=false;expression='';render();return;}
+ if(k==='⌫'){if(waiting){current='0';waiting=false;}else current=current.length>1?current.slice(0,-1):'0';render();return;}
+ if(k==='='){if(operator&&stored!==null){const a=stored,b=Number(current);if(operator==='÷'&&b===0){current='Ошибка';stored=null;operator=null;waiting=true;expression='На ноль делить нельзя';render();return;}let v=operator==='+'?a+b:operator==='−'?a-b:operator==='×'?a*b:a/b;expression=stored+' '+operator+' '+current+' =';current=String(Number(v.toPrecision(12)));stored=null;operator=null;waiting=true;render();}return;}
+ if(['+','−','×','÷'].includes(k)){if(current==='Ошибка')return;if(operator&&!waiting)press('=');stored=Number(current);operator=k;waiting=true;expression=current+' '+k;render();}
+}
+document.addEventListener('keydown',e=>{const map={'/':'÷','*':'×','-':'−','+':'+','Enter':'=','=':'=','Backspace':'⌫','Escape':'C'};const k=map[e.key]||e.key;if(/^\d$/.test(k)||['.','÷','×','−','+','=','⌫','C'].includes(k)){e.preventDefault();press(k);}});
+render();updateEditor();if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
